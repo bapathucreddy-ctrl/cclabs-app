@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img"><title>CC Creative Labs — Symbol Polished-Amber</title><defs>
+      <linearGradient id="symbol-finish" gradientUnits="userSpaceOnUse" x1="107.52" y1="53" x2="109.52" y2="202">
+        <stop offset="0" stop-color="#BD772C"/>
+        <stop offset=".17" stop-color="#E49737"/>
+        <stop offset=".37" stop-color="#FFC16A"/>
+        <stop offset=".45" stop-color="#FFB353"/>
+        <stop offset=".53" stop-color="#D28A32"/>
+        <stop offset=".59" stop-color="#A86525"/>
+        <stop offset=".76" stop-color="#EB9836"/>
+        <stop offset=".89" stop-color="#FBB457"/>
+        <stop offset="1" stop-color="#C57E2E"/>
+      </linearGradient>
+      <mask id="symbol-shape" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><g transform="translate(31.000 39.000) scale(1.04000)"><g fill="#FFF"><path d="M 146 26 C 91 6 10 44 10 101 C 10 138 44 157 83 157 C 110 157 135 148 157 130 L 133 105 C 120 116 104 122 86 122 C 62 122 48 111 49 96 C 51 76 74 57 102 52 L 123 78 L 174 37 Z"/><path d="M 137 92 L 165 66 L 179 84 L 152 110 Z"/></g></g></mask>
+    </defs><rect width="256" height="256" fill="url(#symbol-finish)" mask="url(#symbol-shape)"/></svg>

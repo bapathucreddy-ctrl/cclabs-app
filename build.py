@@ -818,9 +818,9 @@ PROJECTS = phero("(06)", "Current SaaS projects", "Live with", "real customers."
 <section class="sec" style="padding-top:clamp(50px,7vw,90px)">
   <div class="wrap">
     <article class="project" id="vivaha">
-      <a class="project-visual rv" href="https://www.thevivahastories.com/" target="_blank" rel="noopener" data-cursor="Visit" style="background:#150c0a">
+      <a class="project-visual rv" href="https://vivaha-stories-gallery.heapedkoi32.chatgpt.site/fashion/main" target="_blank" rel="noopener" data-cursor="Visit" style="background:#150c0a">
         <span class="orb" style="background:radial-gradient(#b4553a,#5b1f17)" aria-hidden="true"></span>
-        <span class="word">The Vivaha<br>Stories<small>thevivahastories.com</small></span>
+        <span class="word">The Vivaha<br>Stories<small>Fashion gallery</small></span>
         <span class="chips" aria-hidden="true"><span class="chip">Weddings</span><span class="chip">Fashion</span><span class="chip">Galleries</span><span class="chip">Enquiries</span></span>
       </a>
       <div class="project-body rv" style="--d:1">
@@ -831,7 +831,7 @@ PROJECTS = phero("(06)", "Current SaaS projects", "Live with", "real customers."
           <div class="fi"><span class="n">The product</span><p>A visual site where the work leads: stories, galleries and an easy way to get in touch.</p></div>
           <div class="fi"><span class="n">CC Labs role</span><p>Built and maintained by CC Creative Labs, from design and development to hosting and updates.</p></div>
         </div>
-        <div class="btns">{btn("https://www.thevivahastories.com/", "Visit thevivahastories.com", primary=True, ext=True)}</div>
+        <div class="btns">{btn("https://vivaha-stories-gallery.heapedkoi32.chatgpt.site/fashion/main", "Visit The Vivaha Stories", primary=True, ext=True)}</div>
       </div>
     </article>
 

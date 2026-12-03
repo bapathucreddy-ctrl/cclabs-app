@@ -7,6 +7,7 @@ Each page is written as <slug>/index.html, so URLs read /previs/, /aivs/ and so 
 with no ".html". The home page is index.html at the root. Paths are root-relative
 ("/assets/...", "/previs/"), so the site must be served from the root of a domain.
 """
+import json
 import re
 from pathlib import Path
 
@@ -15,6 +16,8 @@ ROOT = Path(__file__).parent
 ARR = '<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 CIRC = '<span class="circle-btn" aria-hidden="true">' + ARR.replace('class="ar" ', '') + '</span>'
 PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
+
+INSTAGRAM = "https://www.instagram.com/cclabs.space/"
 
 NAV = [
     ("film-os", "Film OS"),
@@ -105,7 +108,7 @@ def nav_html(active):
 </header>
 <div class="menu" id="menu">
   <ol>{menu}</ol>
-  <div class="menu-foot"><span>Ideas visualized, stories realized.</span><a class="u-link" href="mailto:support@cclabs.space">support@cclabs.space</a></div>
+  <div class="menu-foot"><span>Ideas visualized, stories realized. &nbsp;·&nbsp; <a class="u-link" href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a></span><a class="u-link" href="mailto:support@cclabs.space">support@cclabs.space</a></div>
 </div>"""
 
 
@@ -117,10 +120,13 @@ FOOTER = f"""
         <img src="/assets/brand/wordmark.svg" alt="CC Creative Labs" width="260" height="57" style="width:260px">
         <p>An AI operating system for filmmakers, and a software studio that builds and maintains apps and websites for businesses.</p>
         <a class="u-link" href="mailto:support@cclabs.space" style="color:var(--fg)">support@cclabs.space</a>
+        <p class="foot-loc">Hyderabad &nbsp;·&nbsp; Bengaluru &nbsp;·&nbsp; Working worldwide</p>
+        <a class="foot-social" href="{INSTAGRAM}" target="_blank" rel="noopener me" aria-label="CC Creative Labs on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg><span>@cclabs.space</span></a>
       </div>
       <div><h4>Film OS</h4><ul><li><a href="{u("film-os")}">Overview</a></li><li><a href="{u("previs")}">PREVIS</a></li><li><a href="{u("aivs")}">AIVS</a></li><li><a href="{u("afx")}">AFX</a></li></ul></div>
       <div><h4>Business</h4><ul><li><a href="{u("saas")}">App development</a></li><li><a href="{u("saas")}">Web development</a></li><li><a href="{u("saas")}">Maintenance</a></li><li><a href="{u("projects")}">Projects</a></li></ul></div>
       <div><h4>People</h4><ul><li><a href="{u("consultancy")}">CC Consultancy</a></li><li><a href="{u("consultancy")}">Resume making</a></li><li><a href="{u("consultancy")}">Interview preparation</a></li><li><a href="{u("contact")}">Contact</a></li></ul></div>
+      <div><h4>Resources</h4><ul><li><a href="{u("ai-filmmaking")}">AI filmmaking guide</a></li><li><a href="{u("templates")}">Free templates</a></li><li><a href="{u("templates/call-sheet-template")}">Call sheet template</a></li><li><a href="{u("templates/shot-list-template")}">Shot list template</a></li><li><a href="{u("templates/ats-resume-template")}">Resume template</a></li></ul></div>
     </div>
     <div class="foot-mark" aria-hidden="true">CC Creative Labs</div>
     <div class="foot-bottom"><span>© 2026 CC Creative Labs</span><span class="foot-legal"><a href="{u("privacy")}">Privacy policy</a><a href="{u("cookies")}">Cookie policy</a><button type="button" data-cookie-settings>Cookie settings</button></span><span>From vision to action.</span></div>
@@ -162,6 +168,133 @@ def head_script(intro):
             'catch(e){if(i&&!r)d.classList.add("intro-on")}})(document.documentElement,' + flag + ')</script>')
 
 
+# ----------------------------------------------------------------------------- SEO
+
+SITE = "https://cclabs.space"          # canonical domain; change here if the site moves
+ORG = "CC Creative Labs"
+BUILD_DATE = "2026-12-03"
+ORG_ID = SITE + "/#organization"
+
+# Social share image (1200x630, made by make_og.py) and breadcrumb label per page.
+OG = {"home": "home", "film-os": "film-os", "previs": "previs", "aivs": "aivs", "afx": "afx", "saas": "saas",
+      "projects": "projects", "consultancy": "consultancy", "contact": "home", "privacy": "home", "cookies": "home", "404": "home",
+      "templates": "templates", "ai-filmmaking": "ai-filmmaking"}
+CRUMB = dict(NAV + [("contact", "Contact"), ("privacy", "Privacy policy"), ("cookies", "Cookie policy"),
+                    ("templates", "Templates"), ("ai-filmmaking", "AI filmmaking guide")])
+SAME_AS = [INSTAGRAM]
+AREA = [{"@type": "City", "name": "Hyderabad", "containedInPlace": {"@type": "State", "name": "Telangana"}},
+        {"@type": "City", "name": "Bengaluru", "alternateName": "Bangalore", "containedInPlace": {"@type": "State", "name": "Karnataka"}},
+        {"@type": "Country", "name": "India"}]
+
+
+def _txt(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html)).replace("&amp;", "&").replace("&nbsp;", " ").strip()
+
+
+def _faq_items(main):
+    return [(_txt(q), _txt(a)) for q, a in re.findall(
+        r'<details><summary>(.*?)<i aria-hidden="true"></i></summary><div class="a">(.*?)</div></details>', main, re.S)]
+
+
+def _software(name, url, desc, features):
+    return {"@type": "SoftwareApplication", "@id": url + "#software", "name": name, "url": url, "description": desc,
+            "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Film pre-production and production",
+            "operatingSystem": "Web", "featureList": features, "publisher": {"@id": ORG_ID},
+            "audience": {"@type": "Audience", "audienceType": "Filmmakers, directors, producers, production crews"}}
+
+
+def _service(name, url, desc, stype):
+    return {"@type": "Service", "name": name, "url": url, "description": desc, "serviceType": stype,
+            "provider": {"@id": ORG_ID}, "areaServed": AREA}
+
+
+def schema_for(key, title, desc, main):
+    url = SITE + u(key)
+    g = []
+    if key == "home":
+        g.append({"@type": "Organization", "@id": ORG_ID, "name": ORG, "alternateName": ["CC Labs", "CCLABS"], "url": SITE + "/",
+                  "logo": SITE + "/assets/brand/avatar.png", "email": "support@cclabs.space",
+                  "slogan": "Ideas visualized, stories realized.",
+                  "description": "CC Creative Labs builds an AI operating system for filmmakers (PREVIS, AIVS and AFX), develops and maintains apps and websites for businesses, and runs CC Consultancy for job seekers.",
+                  "knowsAbout": ["AI pre-production", "previsualization", "storyboarding", "script breakdown", "AI video generation",
+                                 "AI visual effects", "AI filmmaking", "AI video for films", "virtual production", "app development", "web development", "resume writing"],
+                  "areaServed": AREA, "sameAs": SAME_AS,
+                  "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": "support@cclabs.space",
+                                   "areaServed": ["IN"], "availableLanguage": ["English", "Telugu", "Hindi", "Kannada"]}})
+        g.append({"@type": "WebSite", "@id": SITE + "/#website", "name": ORG, "url": SITE + "/", "publisher": {"@id": ORG_ID}})
+    elif key == "film-os":
+        g.append(_software("CC Film OS", url, desc, "PREVIS AI pre-production; AIVS AI virtual studio; AFX AI visual effects"))
+    elif key == "previs":
+        g.append(_software("CC PREVIS", url, desc, "; ".join(_txt(t) for _, t, _ in SERVICES)))
+    elif key == "aivs":
+        g.append(_software("CC AIVS — AI Virtual Studio", url, desc, "Realistic AI video from shot plans; consistent cast, costume and locations; take review"))
+        g.append({"@type": "VideoObject", "name": "CCLABS001 — AI-generated film made with CC AIVS",
+                  "description": "A 2 minute 49 second supernatural ritual scene generated with the CC AIVS AI virtual studio from a PREVIS shot plan.",
+                  "thumbnailUrl": [SITE + "/assets/aivs/film-poster.jpg"], "uploadDate": "2026-11-25", "duration": "PT2M49S",
+                  "contentUrl": SITE + "/assets/aivs/film-web.mp4", "embedUrl": url + "#film", "publisher": {"@id": ORG_ID}})
+    elif key == "afx":
+        g.append(_software("CC AFX — AI VFX", url, desc, "AI visual effects; object physics; atmosphere; set extension; clean-up"))
+    elif key == "saas":
+        g += [_service("App development", url, "iOS, Android and web app design and development.", "Mobile and web application development"),
+              _service("Web development", url, "Business websites, portals and platforms.", "Website design and development"),
+              _service("End-to-end maintenance", url, "Hosting, security updates, monitoring, bug fixes and new features.", "Website and app maintenance")]
+    elif key == "consultancy":
+        g += [_service("Resume making", url, "ATS-friendly resumes and LinkedIn summaries written for your target roles.", "Resume writing"),
+              _service("100 job applications a day", url, "Up to 100 matching job board applications daily, tracked in a report.", "Job application service"),
+              _service("Interview training and preparation", url, "Mock interviews, feedback and company-specific preparation.", "Interview coaching")]
+    elif key == "ai-filmmaking":
+        g.append({"@type": "Article", "headline": _txt(title).split(" | ")[0], "description": desc, "url": url,
+                  "image": SITE + "/assets/og/ai-filmmaking.jpg", "datePublished": "2026-12-03", "dateModified": BUILD_DATE,
+                  "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}, "mainEntityOfPage": url,
+                  "about": ["AI filmmaking", "AI pre-production", "AI video generation", "AI VFX"]})
+    elif key == "templates":
+        g.append({"@type": "CollectionPage", "name": "Free filmmaking and resume templates", "url": url, "hasPart": [
+            {"@type": "DigitalDocument", "name": t["name"], "url": SITE + u("templates/" + t["slug"])} for t in TEMPLATES]})
+    elif key.startswith("templates/"):
+        t = TPL[key.split("/", 1)[1]]
+        g.append({"@type": "DigitalDocument", "name": t["name"], "description": desc, "url": url, "isAccessibleForFree": True,
+                  "encodingFormat": [f["mime"] for f in t["files"]], "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
+                  "associatedMedia": [{"@type": "MediaObject", "contentUrl": SITE + f["href"], "encodingFormat": f["mime"]} for f in t["files"]]})
+    faqs = _faq_items(main)
+    if faqs:
+        g.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]})
+    if key != "home":
+        trail = [("Home", SITE + "/")]
+        if key.startswith("templates/"):
+            trail.append(("Templates", SITE + u("templates")))
+        trail.append((CRUMB.get(key, _txt(title).split(" | ")[0]), url))
+        g.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": it} for i, (n, it) in enumerate(trail)]})
+    g.append({"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": _txt(title), "description": desc,
+              "isPartOf": {"@id": SITE + "/#website"}, "publisher": {"@id": ORG_ID}, "inLanguage": "en",
+              "primaryImageOfPage": SITE + f"/assets/og/{OG.get(key, 'home')}.jpg"})
+    return json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/")
+
+
+def seo_head(key, title, desc, main):
+    if key == "404":
+        return '<meta name="robots" content="noindex">'
+    url = SITE + u(key)
+    img = SITE + f"/assets/og/{OG.get(key, 'home')}.jpg"
+    esc = lambda s: s.replace('"', "&quot;")
+    return f"""<link rel="canonical" href="{url}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{ORG}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{img}">
+<script type="application/ld+json">{schema_for(key, title, desc, main)}</script>"""
+
+
 def page_html(key, title, desc, main):
     intro = key == "home"
     intro_html = ('<div class="intro" aria-hidden="true"><div class="mk"><img src="/assets/brand/wordmark.svg" alt=""></div>'
@@ -173,7 +306,10 @@ def page_html(key, title, desc, main):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+{seo_head(key, title, desc, main)}
 <link rel="icon" href="/assets/brand/symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/avatar.png">
+<meta name="theme-color" content="#090909">
 {FONTS}
 <link rel="stylesheet" href="/assets/site.css">
 {head_script(intro)}
@@ -220,7 +356,7 @@ HOME = f"""
   <div class="wrap">
     <div class="sec-head" style="margin-bottom:0">
       <div class="meta rv"><span class="idx">(01)</span><span class="kicker">Who we are</span></div>
-      <p class="big-text">CC Creative Labs is a software company with two sides. For filmmakers, an operating system that plans, generates and finishes films with AI. For businesses, a team that builds apps and websites and keeps them running.</p>
+      <p class="big-text">CC Creative Labs is a software company with two sides. For filmmakers, an operating system that plans, generates and finishes films with AI. For businesses, a team in Hyderabad and Bengaluru that builds apps and websites and keeps them running.</p>
     </div>
   </div>
 </section>
@@ -272,6 +408,8 @@ HOME = f"""
       <li><a class="row rv" href="{u("saas")}" data-preview="/assets/aivs/frame-035.jpg"><span class="idx">03</span><span class="t">SaaS for business</span><p>App development, web development and end-to-end maintenance.</p>{CIRC}</a></li>
       <li><a class="row rv" href="{u("projects")}" data-preview="/assets/aivs/frame-120.jpg"><span class="idx">04</span><span class="t">Current projects</span><p>The Vivaha Stories and Artist Now, live and maintained by CC Labs.</p>{CIRC}</a></li>
       <li><a class="row rv" href="{u("consultancy")}" data-preview="/assets/aivs/frame-070.jpg"><span class="idx">05</span><span class="t">CC Consultancy</span><p>Resume making, 100 job board applications a day, interview preparation.</p>{CIRC}</a></li>
+      <li><a class="row rv" href="{u("ai-filmmaking")}" data-preview="/assets/previs/still-p10-03.jpg"><span class="idx">06</span><span class="t">AI filmmaking guide</span><p>How AI is used in pre-production, video generation and VFX, step by step.</p>{CIRC}</a></li>
+      <li><a class="row rv" href="{u("templates")}" data-preview="/assets/previs/page-17.jpg"><span class="idx">07</span><span class="t">Free templates</span><p>Call sheet, shot list, storyboard, breakdown, budget and resume templates.</p>{CIRC}</a></li>
     </ul>
   </div>
 </section>
@@ -590,7 +728,7 @@ PREVIS = phero("(02)", "PREVIS · Director's Edition", "Plan. Visualize.", "Crea
     ])}
   </div>
 </section>
-""" + cta("PREVIS", "Your film,", "planned frame by frame.", btn(u("contact"), "Request a previs book", primary=True) + btn(u("aivs"), "See it as footage"))
+""" + cta("PREVIS", "Your film,", "planned frame by frame.", btn(u("contact"), "Request a previs book", primary=True) + btn(u("templates"), "Free film templates"))
 
 
 FRAMES = [8, 22, 35, 55, 70, 88, 105, 120, 132, 155]
@@ -735,8 +873,8 @@ AFX = phero("(04)", "AFX · AI visual effects", "The impossible shot,", "on sche
 
 
 SAAS = phero("(05)", "CC Labs · SaaS for business", "We build it.", "We keep it running.",
-             "For businesses that need an app or a website, CC Labs handles the whole job: design, development, launch, and maintenance after launch.",
-             [("Apps", "iOS, Android and web"), ("Web", "Sites, portals, platforms"), ("After launch", "Hosting, updates, support"), ("Model", "One team, end to end")]) + f"""
+             "For businesses in Hyderabad, Bengaluru and beyond that need an app or a website, CC Labs handles the whole job: design, development, launch, and maintenance after launch.",
+             [("Apps", "iOS, Android and web"), ("Web", "Sites, portals, platforms"), ("After launch", "Hosting, updates, support"), ("Based in", "Hyderabad · Bengaluru")]) + f"""
 <section class="sec" style="padding-top:clamp(60px,8vw,100px)">
   <div class="wrap" data-tabs>
     {sec_head("(01)", "Services", 'Everything from <span class="serif">idea to uptime.</span>')}
@@ -818,9 +956,9 @@ PROJECTS = phero("(06)", "Current SaaS projects", "Live with", "real customers."
 <section class="sec" style="padding-top:clamp(50px,7vw,90px)">
   <div class="wrap">
     <article class="project" id="vivaha">
-      <a class="project-visual rv" href="https://vivaha-stories-gallery.heapedkoi32.chatgpt.site/fashion/main" target="_blank" rel="noopener" data-cursor="Visit" style="background:#150c0a">
+      <a class="project-visual rv" href="https://www.thevivahastories.com/" target="_blank" rel="noopener" data-cursor="Visit" style="background:#150c0a">
         <span class="orb" style="background:radial-gradient(#b4553a,#5b1f17)" aria-hidden="true"></span>
-        <span class="word">The Vivaha<br>Stories<small>Fashion gallery</small></span>
+        <span class="word">The Vivaha<br>Stories<small>thevivahastories.com</small></span>
         <span class="chips" aria-hidden="true"><span class="chip">Weddings</span><span class="chip">Fashion</span><span class="chip">Galleries</span><span class="chip">Enquiries</span></span>
       </a>
       <div class="project-body rv" style="--d:1">
@@ -831,7 +969,7 @@ PROJECTS = phero("(06)", "Current SaaS projects", "Live with", "real customers."
           <div class="fi"><span class="n">The product</span><p>A visual site where the work leads: stories, galleries and an easy way to get in touch.</p></div>
           <div class="fi"><span class="n">CC Labs role</span><p>Built and maintained by CC Creative Labs, from design and development to hosting and updates.</p></div>
         </div>
-        <div class="btns">{btn("https://vivaha-stories-gallery.heapedkoi32.chatgpt.site/fashion/main", "Visit The Vivaha Stories", primary=True, ext=True)}</div>
+        <div class="btns">{btn("https://www.thevivahastories.com/", "Visit thevivahastories.com", primary=True, ext=True)}</div>
       </div>
     </article>
 
@@ -845,11 +983,11 @@ PROJECTS = phero("(06)", "Current SaaS projects", "Live with", "real customers."
           <div class="fi"><span class="n">For customers</span><ul><li>Explore services nearby</li><li>See portfolios before booking</li><li>Book a session in the app</li></ul></div>
           <div class="fi"><span class="n">For professionals</span><ul><li>Build a portfolio</li><li>Set prices per session</li><li>Manage bookings and payouts</li></ul></div>
         </div>
-        <div class="btns">{btn("https://artisthouse.app/", "Visit artisthouse.app", primary=True, ext=True)}</div>
+        <div class="btns">{btn("https://artistnow.in/", "Visit artistnow.in", primary=True, ext=True)}</div>
       </div>
-      <a class="project-visual rv" style="--d:1;background:#14100a" href="https://artisthouse.app/" target="_blank" rel="noopener" data-cursor="Visit">
+      <a class="project-visual rv" style="--d:1;background:#14100a" href="https://artistnow.in/" target="_blank" rel="noopener" data-cursor="Visit">
         <span class="orb" style="background:radial-gradient(#f3a23e,#6d4012)" aria-hidden="true"></span>
-        <span class="word">Artist<br>Now<small>artisthouse.app</small></span>
+        <span class="word">Artist<br>Now<small>artistnow.in</small></span>
         <span class="chips" aria-hidden="true"><span class="chip">Makeup artists</span><span class="chip">Photographers</span><span class="chip">Hair stylists</span><span class="chip">Editors</span><span class="chip">Content creators</span></span>
       </a>
     </article>
@@ -859,7 +997,7 @@ PROJECTS = phero("(06)", "Current SaaS projects", "Live with", "real customers."
 
 
 CONSULT = phero("(07)", "CC Consultancy", "Your job search,", "handled with you.",
-                "CC Consultancy supports job seekers from the first resume draft to the final interview, so you can spend your time preparing instead of filling in forms.",
+                "CC Consultancy supports job seekers in Hyderabad, Bengaluru and across India from the first resume draft to the final interview, so you can spend your time preparing instead of filling in forms.",
                 [("Resume", "Written for your target roles"), ("Applications", "Up to 100 a day"), ("Interviews", "Training and mock rounds"), ("Support", "One-to-one")]) + f"""
 <section class="sec" style="padding-top:clamp(60px,8vw,100px)">
   <div class="wrap">
@@ -926,6 +1064,8 @@ CONSULT = phero("(07)", "CC Consultancy", "Your job search,", "handled with you.
         ("Do I see where you applied?", "Yes. You get a report of every application with the role, company and job board."),
         ("Is it 100 applications every day?", "Up to 100 a day, depending on how many matching roles are open for your profile. We never send applications to roles that don't fit."),
         ("How are interviews prepared?", "We research the company and role, run mock interviews with you, and give feedback on each answer."),
+        ("Do you work with candidates outside Hyderabad and Bengaluru?", "Yes. Everything runs online, so we support job seekers anywhere in India and abroad, with a focus on roles in Hyderabad and Bengaluru."),
+        ("Is there a free resume template?", f'Yes. Download our <a class="u-link" href="{u("templates/ats-resume-template")}" style="color:var(--fg)">free ATS-friendly resume template</a> in Word format.'),
     ])}
   </div>
 </section>
@@ -933,7 +1073,7 @@ CONSULT = phero("(07)", "CC Consultancy", "Your job search,", "handled with you.
 
 
 CONTACT = phero("(08)", "Contact", "Bring the script.", "We'll bring it to life.",
-                "Tell us what you are working on. Pick a topic, add a few lines, and your email app opens with the message ready to send.",
+                "Tell us what you are working on. We work from Hyderabad and Bengaluru with filmmakers and businesses everywhere. Pick a topic and your email app opens with the message ready to send.",
                 [("Email", '<a class="u-link" href="mailto:support@cclabs.space">support@cclabs.space</a>'), ("Film OS", "Demos and sample books"), ("CC Labs", "Apps, web, maintenance"), ("Consultancy", "Job search support")]) + f"""
 <section class="sec" style="padding-top:clamp(60px,8vw,100px)">
   <div class="wrap contact-grid">
@@ -1038,19 +1178,265 @@ COOKIES = phero("(10)", "Cookie policy", "Only the cookies", "we actually need."
     ("contact", "Contact", f'<p>Questions: <a class="u-link" href="mailto:support@cclabs.space">support@cclabs.space</a>. See also our <a class="u-link" href="{u("privacy")}">privacy policy</a>.</p>'),
 ])
 
-PAGES = [
-    ("home", "CC Creative Labs", "AI operating system for filmmakers, plus app, web and career services.", HOME),
-    ("film-os", "Film OS · CC Creative Labs", "PREVIS, AIVS and AFX in one operating system for filmmakers.", FILM_OS),
-    ("previs", "PREVIS · CC Creative Labs", "Thirteen AI pre-production services and the Director's Edition sample book.", PREVIS),
-    ("aivs", "AIVS · CC Creative Labs", "AI Virtual Studio: realistic footage generated from the shot plan.", AIVS),
-    ("afx", "AFX · CC Creative Labs", "AI visual effects planned in previs.", AFX),
-    ("saas", "SaaS · CC Creative Labs", "App development, web development and end-to-end maintenance.", SAAS),
-    ("projects", "Projects · CC Creative Labs", "The Vivaha Stories and Artist Now.", PROJECTS),
-    ("consultancy", "Consultancy · CC Creative Labs", "Resume making, 100 applications a day, interview preparation.", CONSULT),
-    ("contact", "Contact · CC Creative Labs", "Get in touch with CC Creative Labs.", CONTACT),
-    ("privacy", "Privacy policy · CC Creative Labs", "How CC Creative Labs collects and uses personal information.", PRIVACY),
-    ("cookies", "Cookie policy · CC Creative Labs", "The cookies and browser storage used on this site.", COOKIES),
+# ----------------------------------------------------------------------- templates
+
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+DL = '<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>'
+
+
+def sheet_preview(cols, rows, blank=4):
+    head = "".join(f"<th>{c}</th>" for c in cols)
+    body = "".join("<tr>" + "".join(f"<td>{v}</td>" for v in r) + "</tr>" for r in rows)
+    body += ("<tr>" + "<td></td>" * len(cols) + "</tr>") * blank
+    return f'<div class="tpl-sheet rv" role="img" aria-label="Preview of the template layout"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+SHOTS = [("2A", "39", "Wide", "24mm", "Static", "Leela sits upright on the cot, eyes closed, as villagers crowd the room."),
+         ("2B", "39", "Medium", "35mm", "Slow track", "The Priest enters; the villagers part to let him through."),
+         ("2C", "39", "OTS", "50mm", "Static", "Over the Priest's shoulder, Leela sits blank and still."),
+         ("2J", "39", "Wide", "28mm", "Locked", "VFX master: every vessel rises, hangs in the air, then crashes.")]
+
+TEMPLATES = [
+    dict(slug="call-sheet-template", name="Call sheet template", short="Call sheet", fmt="Excel (.xlsx)", og="templates",
+         img="/assets/previs/still-p08-01.jpg",
+         title="Free Call Sheet Template (Excel) for Film Shoots | CC Labs",
+         desc="Download a free film call sheet template in Excel: schedule, cast and crew call times, locations, hospital and special requirements.",
+         lede="A one-page call sheet for every shoot day: general call, schedule, cast pick-ups, crew calls, locations and safety. Print it or share it as a PDF.",
+         files=[{"href": "/assets/templates/cc-call-sheet-template.xlsx", "mime": XLSX, "label": "Download Excel (.xlsx)"}],
+         preview=sheet_preview(["Time", "Scene", "Set / description", "D/N", "Pages", "Cast", "Location", "Notes"],
+                               [["07:30", "39", "INT. Leela's house — ritual", "N", "2 3/8", "1, 2, 3", "Sileru village set", "VFX shot 2J"]]),
+         fields=["Production title, day and date", "General crew call and shooting call", "Weather, sunrise and sunset", "Base location, parking and nearest hospital",
+                 "Scene schedule with D/N and page count", "Cast pick-up, hair and make-up and on-set times", "Crew calls by department", "Special requirements: props, VFX, stunts, animals"],
+         steps=["Fill in the header: title, shoot day, date, general call and key contacts.", "Copy the scenes for the day from your schedule, in shooting order.",
+                "Add each actor's pick-up, hair and make-up and on-set time.", "List crew calls by department and add special requirements per scene.",
+                "Send it the evening before the shoot, as a PDF, to everyone on the list."],
+         faqs=[("What is a call sheet?", "A call sheet is the daily schedule for a film shoot. It tells every cast and crew member where to be, when, and what is being shot that day."),
+               ("When should a call sheet be sent?", "Usually the evening before the shoot day, after the schedule is locked. Send an updated version if anything changes."),
+               ("Can I use this call sheet template for free?", "Yes. It is free for personal and commercial productions. You can edit it in Excel, Google Sheets or LibreOffice.")]),
+    dict(slug="shot-list-template", name="Shot list template", short="Shot list", fmt="Excel (.xlsx)", og="templates",
+         img="/assets/previs/still-p09-00.jpg",
+         title="Free Shot List Template (Excel) for Filmmakers | CC Labs",
+         desc="Free shot list template in Excel with shot size, lens, camera movement, action, cast and VFX columns, plus a filled-in example scene.",
+         lede="Plan every setup before you reach set: shot size, lens, movement, action and VFX, with a real example scene filled in so you can see how it works.",
+         files=[{"href": "/assets/templates/cc-shot-list-template.xlsx", "mime": XLSX, "label": "Download Excel (.xlsx)"}],
+         preview=sheet_preview(["Shot", "Scene", "Size", "Lens", "Movement", "Action / description"], SHOTS, 3),
+         fields=["Shot number and scene", "Shot size and angle", "Lens", "Camera movement", "Action and description", "Cast in the shot",
+                 "VFX flag (Yes or No drop-down)", "Estimated setup time and a done tick"],
+         steps=["Break the scene into beats and give each beat a shot number (2A, 2B, 2C).", "Choose a size, lens and movement for each shot.",
+                "Describe the action in one line and list who is in frame.", "Flag shots that need VFX so the effects team can plan them early.",
+                "Re-order the list by setup so lighting changes as little as possible."],
+         faqs=[("What is the difference between a shot list and a storyboard?", "A shot list describes each shot in words: size, lens, movement and action. A storyboard shows the same shots as pictures. Most productions use both."),
+               ("How many shots should a scene have?", "It depends on the scene's length and pace. A two-page dialogue scene often has 6 to 12 setups."),
+               ("Can AI make a shot list?", f'Yes. <a class="u-link" href="{u("previs")}" style="color:var(--fg)">CC PREVIS</a> reads your screenplay and drafts a shot list with sizes, lenses and movements that you then edit.')]),
+    dict(slug="storyboard-template", name="Storyboard template", short="Storyboard", fmt="PDF, A4 landscape", og="templates",
+         img="/assets/previs/still-p10-03.jpg",
+         title="Free Storyboard Template PDF (A4, 6 Frames) | CC Labs",
+         desc="Printable storyboard template PDF: 4 A4 landscape pages with six 16:9 frames each, plus lines for shot, action, dialogue and camera notes.",
+         lede="A printable storyboard sheet with six 16:9 frames per page and space for shot number, action, dialogue and camera notes under each frame.",
+         files=[{"href": "/assets/templates/cc-storyboard-template.pdf", "mime": "application/pdf", "label": "Download PDF"}],
+         preview='<div class="tpl-board rv">' + "".join(
+             f'<figure><img src="/assets/previs/{s}.jpg" alt="Storyboard frame example" loading="lazy"><figcaption><b>Shot {n}</b>{c}</figcaption></figure>'
+             for s, n, c in [("still-p09-00", "2A", "Wide · 24mm"), ("still-p09-01", "2B", "Track · 35mm"), ("still-p09-02", "2C", "OTS · 50mm"),
+                             ("still-p10-00", "2D", "MCU · 75mm"), ("still-p10-01", "2E", "Close · 85mm"), ("still-p10-03", "2J", "VFX · 28mm")]) + "</div>",
+         fields=["Six 16:9 frames per page", "Shot number for each frame", "Action line", "Dialogue or sound", "Camera size, lens and movement", "Four pages, A4 landscape, print ready"],
+         steps=["Print as many pages as the scene needs, at 100% scale.", "Sketch each shot in a frame; stick figures and arrows are enough.",
+                "Write the shot number to match your shot list.", "Add the action, the dialogue and the camera notes under each frame.",
+                "Share scans with the director of photography and the first AD."],
+         faqs=[("Do I need to draw well to make a storyboard?", "No. Simple shapes, arrows for movement and clear notes communicate the shot. Clarity matters more than drawing skill."),
+               ("What aspect ratio are the frames?", "16:9, the standard widescreen ratio for film, web and TV."),
+               ("Can AI generate storyboards?", f'Yes. <a class="u-link" href="{u("previs")}" style="color:var(--fg)">CC PREVIS</a> turns each line of a shot list into a storyboard frame with the same cast and locations, like the examples above.')]),
+    dict(slug="script-breakdown-template", name="Script breakdown sheet", short="Script breakdown", fmt="Excel (.xlsx)", og="templates",
+         img="/assets/previs/still-p11-00.jpg",
+         title="Free Script Breakdown Sheet Template (Excel) | CC Labs",
+         desc="Free script breakdown sheet in Excel: one row per scene with cast, extras, props, costume, make-up, stunts, VFX, vehicles and sound.",
+         lede="Turn a screenplay into a production list: one row per scene, with every element your departments need to prepare.",
+         files=[{"href": "/assets/templates/cc-script-breakdown-template.xlsx", "mime": XLSX, "label": "Download Excel (.xlsx)"}],
+         preview=sheet_preview(["Scene", "Int/Ext", "Set", "D/N", "Pages", "Cast", "Props", "VFX"],
+                               [["39", "INT", "Leela's house", "N", "2 3/8", "Leela, Priest, Assistant", "Brass plate, vessels, lamp", "Vessel lift (2J)"]]),
+         fields=["Scene number, Int/Ext, set and Day/Night", "Page count in eighths", "One-line synopsis", "Cast and extras", "Props, costume, hair and make-up",
+                 "Stunts and VFX", "Vehicles, sound and music", "Special equipment"],
+         steps=["Read the script once without stopping, then go scene by scene.", "Fill in the scene heading details and the page count in eighths.",
+                "Underline every element in the script and copy it into its department column.", "Check that each department has the list it needs.",
+                "Use the finished sheet to build the schedule and the budget."],
+         faqs=[("What is a script breakdown?", "A script breakdown lists everything each scene needs to shoot: cast, props, costumes, locations, effects and equipment. It is the first step in scheduling and budgeting."),
+               ("How are pages counted in a breakdown?", "Script pages are divided into eighths. A scene that runs two full pages and three lines might be 2 3/8 pages."),
+               ("Can software break down a script automatically?", f'Yes. <a class="u-link" href="{u("previs")}" style="color:var(--fg)">CC PREVIS</a> reads the screenplay and fills in the breakdown for every scene, which you then review.')]),
+    dict(slug="film-budget-template", name="Film budget template", short="Film budget", fmt="Excel (.xlsx)", og="templates",
+         img="/assets/previs/still-p13-00.jpg",
+         title="Free Film Budget Template (Excel) for Indie Films | CC Labs",
+         desc="Free film budget template in Excel with above-the-line, production, post and contingency lines. Totals calculate automatically.",
+         lede="A simple indie film budget with the standard lines already in place. Enter quantity, rate and days, and the totals work themselves out.",
+         files=[{"href": "/assets/templates/cc-film-budget-template.xlsx", "mime": XLSX, "label": "Download Excel (.xlsx)"}],
+         preview=sheet_preview(["Code", "Department", "Line item", "Qty", "Rate", "Days", "Total"],
+                               [["1000", "Above the line", "Director", "1", "", "", ""], ["2000", "Production", "Camera package", "1", "", "", ""],
+                                ["3200", "Post", "VFX / AFX shots", "", "", "", ""], ["4100", "Other", "Contingency (10%)", "", "", "", ""]], 1),
+         fields=["Account codes", "Above the line: director and lead cast", "Production: camera, lighting, art, costume, locations, crew, catering",
+                 "Post: editing, sound, VFX and colour", "Insurance and 10% contingency", "Automatic line totals and grand total"],
+         steps=["Start from the breakdown so every element has a line.", "Enter quantity, rate and days for each line; the total fills in.",
+                "Add lines for anything the script needs that isn't listed.", "Keep the 10% contingency; every shoot needs it.",
+                "Compare the total with your funding and cut by scene, not by department."],
+         faqs=[("How much does a short film cost?", "It varies widely. A self-funded short with a small crew can cost very little, while a short with VFX, many locations and paid cast costs much more. A budget sheet shows where the money goes."),
+               ("What is above the line and below the line?", "Above-the-line costs are the key creative people, such as the director, writer, producers and lead cast. Below the line is everything else: crew, equipment, locations and post."),
+               ("Does the template work in Google Sheets?", "Yes. Upload it to Google Drive and open it with Google Sheets. The formulas keep working.")]),
+    dict(slug="ats-resume-template", name="ATS-friendly resume template", short="ATS resume", fmt="Word (.docx)", og="consultancy",
+         img="/assets/templates/ats-resume-preview.jpg",
+         title="Free ATS-Friendly Resume Template (Word) | CC Consultancy",
+         desc="Download a free ATS-friendly resume template in Word. A clean one-column layout that applicant tracking systems read correctly.",
+         lede="A clean, one-column resume that applicant tracking systems read correctly, with guidance in each section on what to write.",
+         files=[{"href": "/assets/templates/cc-ats-resume-template.docx", "mime": DOCX, "label": "Download Word (.docx)"}],
+         preview='<div class="tpl-doc rv" role="img" aria-label="Preview of the resume layout"><b class="n">Your Name</b><span class="m">Target role · City · Phone · Email · LinkedIn</span>'
+                 '<i>SUMMARY</i><p>Two or three lines: years of experience, core skills and your best-known result.</p>'
+                 '<i>SKILLS</i><p>Skill · Skill · Skill · Skill · Tool · Tool</p>'
+                 '<i>EXPERIENCE</i><p><b>Job title — Company, City</b><br>• Result with a number<br>• Result with a number</p>'
+                 '<i>EDUCATION</i><p>Degree — Institution, Year</p></div>',
+         fields=["Name and contact line", "Professional summary", "Skills with keywords from the job post", "Experience with measurable results",
+                 "Education", "Certifications", "Standard headings and fonts that ATS software reads", "No tables, text boxes or images"],
+         steps=["Copy the exact job title from the roles you want into the top line.", "Write a two or three line summary of your experience and strongest result.",
+                "Match your skills to keywords from the job posts.", "Start each bullet with a verb and include a number where you can.",
+                "Save as .docx or PDF, as the job post asks."],
+         faqs=[("What is an ATS-friendly resume?", "An applicant tracking system (ATS) is software that companies use to screen resumes. An ATS-friendly resume uses a simple layout, standard headings and the right keywords so the software reads it correctly."),
+               ("Should I send my resume as Word or PDF?", "Use the format the job post asks for. If it doesn't say, a .docx is the safest choice for ATS software."),
+               ("Can someone write my resume for me?", f'Yes. <a class="u-link" href="{u("consultancy")}" style="color:var(--fg)">CC Consultancy</a> writes ATS-friendly resumes and can apply to up to 100 matching jobs a day for you.')]),
 ]
+TPL = {t["slug"]: t for t in TEMPLATES}
+OG.update({"templates/" + t["slug"]: t["og"] for t in TEMPLATES})
+CRUMB.update({"templates/" + t["slug"]: t["name"] for t in TEMPLATES})
+
+
+def tpl_card(t, i=0):
+    return (f'<a class="tpl-card rv" href="{u("templates/" + t["slug"])}" style="--d:{i % 3}"><span class="ph"><img src="{t["img"]}" alt="" loading="lazy"></span>'
+            f'<span class="tx"><span class="kicker">{t["fmt"]} · Free</span><b>{t["name"]}</b><span>{t["lede"].split(". ")[0].rstrip(".")}.</span></span>{CIRC}</a>')
+
+
+def tpl_page(t):
+    dls = "".join(f'<a class="btn magnetic primary" href="{f["href"]}" download><span class="lbl">{f["label"]}</span>{DL}</a>' for f in t["files"])
+    film = t["og"] == "templates"
+    facts = [("Format", t["fmt"]), ("Price", "Free"), ("Works in", "Excel, Google Sheets" if "xlsx" in t["fmt"] else ("Word, Google Docs" if "docx" in t["fmt"] else "Any PDF viewer, print")), ("Made by", "CC Creative Labs")]
+    fields = "".join(f'<li class="rv" style="--d:{i % 4}"><span class="idx">{i + 1:02d}</span>{f}</li>' for i, f in enumerate(t["fields"]))
+    steps = "".join(f"<li>{s}</li>" for s in t["steps"])
+    related = "".join(tpl_card(o, i) for i, o in enumerate(x for x in TEMPLATES if x["slug"] != t["slug"]) if i < 3)
+    band = (f'<div class="tpl-band rv"><div><span class="kicker">Skip the spreadsheet</span><h3>CC PREVIS makes this <span class="serif">automatically.</span></h3>'
+            f'<p>Upload a screenplay and PREVIS drafts the breakdown, shot list, storyboards, schedule, budget and call sheets for every scene.</p></div>'
+            f'<div class="btns">{btn(u("previs"), "See PREVIS", primary=True)}{btn(u("contact"), "Book a demo")}</div></div>') if film else (
+            f'<div class="tpl-band rv"><div><span class="kicker">Want it done for you?</span><h3>We write it, then <span class="serif">apply for you.</span></h3>'
+            f'<p>CC Consultancy writes your ATS resume, applies to up to 100 matching jobs a day and prepares you for interviews.</p></div>'
+            f'<div class="btns">{btn(u("consultancy"), "See CC Consultancy", primary=True)}{btn(u("contact"), "Get in touch")}</div></div>')
+    return phero("(T)", "Free template", t["name"].split(" ")[0] + " " + " ".join(t["name"].split(" ")[1:-1]), t["name"].split(" ")[-1] + ", free.",
+                 t["lede"], facts, f'<div class="btns fade-in tpl-dl" style="--i:4">{dls}{btn(u("templates"), "All templates")}</div>') + f"""
+<section class="sec">
+  <div class="wrap">
+    {sec_head("(01)", "Preview", "What it looks like.", "An example row from a real scene is filled in. Delete it and add your own.")}
+    {t["preview"]}
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap tpl-two">
+    <div>{sec_head("(02)", "What's on it", "Everything on <span class='serif'>one sheet.</span>")}<ul class="tpl-fields">{fields}</ul></div>
+    <div>{sec_head("(03)", "How to use it", "Five <span class='serif'>steps.</span>")}<ol class="tpl-steps rv">{steps}</ol></div>
+  </div>
+</section>
+<section class="sec"><div class="wrap">{band}</div></section>
+<section class="sec">
+  <div class="wrap">
+    {sec_head("(04)", "FAQ", "Questions, <span class='serif'>answered.</span>")}
+    {faq(t["faqs"])}
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    {sec_head("(05)", "More free templates", "Keep <span class='serif'>going.</span>", extra=btn(u("templates"), "All templates"))}
+    <div class="tpl-grid">{related}</div>
+  </div>
+</section>""" + cta("Free to use", "Plan it on paper.", "Then let AI build it.", btn(u("contact"), "Book a Film OS demo", primary=True) + btn(u("ai-filmmaking"), "Read the AI filmmaking guide"))
+
+
+TEMPLATES_HUB = phero("(T)", "Free templates", "Free film", "templates.",
+                      "Call sheet, shot list, storyboard, script breakdown and budget templates for filmmakers, plus an ATS-friendly resume template. Download, edit and use them on any project.",
+                      [("Templates", str(len(TEMPLATES))), ("Formats", "Excel, PDF, Word"), ("Price", "Free"), ("Sign-up", "Not needed")]) + f"""
+<section class="sec">
+  <div class="wrap">
+    {sec_head("(01)", "Pre-production", "Paperwork for <span class='serif'>every shoot.</span>", "Each template comes from the same workflow CC PREVIS automates, with an example from a real scene filled in.")}
+    <div class="tpl-grid">{"".join(tpl_card(t, i) for i, t in enumerate(TEMPLATES))}</div>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    {sec_head("(02)", "FAQ", "Questions, <span class='serif'>answered.</span>")}
+    {faq([("Are these templates really free?", "Yes. They are free for personal and commercial use, and you don't need to sign up or give an email address."),
+          ("Which order should I use them in?", "Start with the script breakdown, then the shot list and storyboard, then the budget and schedule. The call sheet comes last, the day before each shoot."),
+          ("Can AI do this paperwork for me?", f'Yes. <a class="u-link" href="{u("previs")}" style="color:var(--fg)">CC PREVIS</a> reads your screenplay and produces all of these documents automatically. Read our <a class="u-link" href="{u("ai-filmmaking")}" style="color:var(--fg)">AI filmmaking guide</a> to see how.')])}
+  </div>
+</section>""" + cta("Faster than templates", "From screenplay", "to call sheet, automatically.", btn(u("previs"), "See CC PREVIS", primary=True) + btn(u("contact"), "Book a demo"))
+
+
+GUIDE = phero("(G)", "Guide · AI filmmaking", "AI filmmaking,", "explained.",
+              "How filmmakers use AI today in pre-production, video generation and visual effects, what it is good at, where people still lead, and a practical workflow you can follow.",
+              [("Read time", "8 minutes"), ("Updated", "December 2026"), ("For", "Directors, producers, crews"), ("By", "CC Creative Labs")]) + legal([
+    ("what", "What AI filmmaking is", f"""<p>AI filmmaking means using artificial intelligence at one or more stages of making a film: planning it, generating images and video, and finishing it with effects. The director and the crew still make the creative decisions. AI does the repetitive work faster and lets you see ideas before you pay to shoot them.</p>
+<p>Most productions use AI in three places:</p>
+<ul><li><b>Pre-production:</b> breaking down the script, drafting shot lists, generating storyboards and planning schedules and budgets.</li>
+<li><b>Production:</b> generating realistic footage for shots that are hard, dangerous or expensive to film.</li>
+<li><b>Post-production:</b> visual effects, clean-up, set extension and atmosphere.</li></ul>
+<p>The <a class="u-link" href="{u("film-os")}">CC Film OS</a> covers all three in one project, so the plan, the footage and the effects stay consistent.</p>"""),
+    ("preprod", "AI pre-production", f"""<p>Pre-production is where AI saves the most time. A screenplay holds most of the information a production needs, but people usually copy it into spreadsheets by hand. AI can read it and produce first drafts of:</p>
+<ul><li>a script breakdown of cast, props, costume, VFX and locations for every scene,</li>
+<li>a shot list with sizes, lenses and camera movement,</li>
+<li>storyboard frames that keep the same characters and sets from shot to shot,</li>
+<li>a schedule, a budget and daily call sheets.</li></ul>
+<p>The team then reviews and edits each draft. <a class="u-link" href="{u("previs")}">CC PREVIS</a> runs 13 of these services from one screenplay. If you'd rather start by hand, our <a class="u-link" href="{u("templates")}">free templates</a> use the same layouts.</p>"""),
+    ("video", "AI video generation", f"""<p>AI video models can now create realistic shots from text and reference images. The hard part for films is consistency: the same actor, costume and location must look the same in every shot, and each shot has to match the plan.</p>
+<p>A practical approach is to generate from the shot plan instead of from loose prompts. Each shot gets its storyboard frame, lens, movement and character references, and the director reviews takes the way they would on set.</p>
+<p><a class="u-link" href="{u("aivs")}">CC AIVS</a> works this way. You can watch a 3-minute scene made with it on the AIVS page.</p>"""),
+    ("vfx", "AI VFX", f"""<p>AI visual effects tools help with work that used to need large teams: objects that move with believable physics, smoke, fire and weather, extended sets, and removing rigs or modern objects from frame.</p>
+<p>VFX works best when it is planned before the shoot. When the storyboard already marks a shot as VFX, the crew can film clean plates, keep the camera locked and capture the references the effect needs. <a class="u-link" href="{u("afx")}">CC AFX</a> takes the VFX shots flagged in PREVIS and builds the effects on your footage.</p>"""),
+    ("workflow", "A practical workflow", f"""<ol>
+<li><b>Lock the screenplay draft</b> you want to plan from.</li>
+<li><b>Break it down</b> into scenes and elements, using AI or our <a class="u-link" href="{u("templates/script-breakdown-template")}">script breakdown sheet</a>.</li>
+<li><b>Plan the shots</b> with a <a class="u-link" href="{u("templates/shot-list-template")}">shot list</a> and <a class="u-link" href="{u("templates/storyboard-template")}">storyboard</a>, and flag the VFX shots.</li>
+<li><b>Schedule and budget</b> by scene, with the <a class="u-link" href="{u("templates/film-budget-template")}">film budget template</a>.</li>
+<li><b>Generate or shoot.</b> Film what you can, and generate the shots that would cost too much to film.</li>
+<li><b>Finish</b> with AI VFX, the edit, sound and colour.</li>
+<li><b>Send daily call sheets</b> during the shoot with the <a class="u-link" href="{u("templates/call-sheet-template")}">call sheet template</a>.</li></ol>"""),
+    ("limits", "What AI can't do (yet)", "<p>AI drafts quickly, but people still need to make the calls that define a film: performance, tone, pacing and what the story is about. Generated footage still needs a careful review for continuity, hands, text and fast motion. Use AI for the work it does well, and keep the director's review in every step.</p>"),
+    ("faq", "Frequently asked questions", faq([
+        ("Is AI filmmaking replacing film crews?", "No. AI speeds up planning and makes some shots possible on smaller budgets, but productions still need directors, actors, cinematographers, editors and crews to make the creative decisions."),
+        ("What is AI pre-production?", "AI pre-production uses AI to turn a screenplay into planning documents: script breakdowns, shot lists, storyboards, schedules, budgets and call sheets."),
+        ("Can AI make a realistic film scene?", "Yes, when it is generated from a clear shot plan with consistent character and location references, and reviewed take by take. Watch the CCLABS001 scene on the AIVS page for an example."),
+        ("How do I start using AI in my film?", "Start in pre-production. A breakdown, shot list and storyboard from your script gives you a plan you can use whether you shoot, generate or combine both."),
+        ("Do you work with filmmakers in Hyderabad and Bengaluru?", "Yes. CC Creative Labs works from Hyderabad and Bengaluru with Telugu, Hindi, Kannada and English productions, and with filmmakers anywhere online."),
+    ])),
+]) + cta("Try it on your script", "See your film", "before you shoot it.", btn(u("contact"), "Book a Film OS demo", primary=True) + btn(u("templates"), "Free templates"))
+
+PAGES = [
+    ("home","CC Creative Labs | AI Filmmaking OS, App &amp; Web Development",
+     "AI pre-production, AI video and AI VFX software for filmmakers, plus app and web development, maintenance and career consultancy. Book a free demo.", HOME),
+    ("film-os", "AI Filmmaking Software: Previs, AI Video &amp; VFX | CC Film OS",
+     "CC Film OS turns a screenplay into storyboards, shot lists, schedules, AI-generated footage and VFX in one project. Built for directors and producers.", FILM_OS),
+    ("previs", "AI Pre-Production Software | Storyboards &amp; Shot Lists",
+     "13 AI pre-production services: script breakdown, storyboard generation, shot planning, budgets, call sheets, scheduling and continuity. See a sample book.", PREVIS),
+    ("aivs", "AI Virtual Studio: Realistic AI Video for Films | CC AIVS",
+     "Generate realistic film footage with AI from your shot plan, with the same cast, costumes and locations in every shot. Watch a 3-minute AI film.", AIVS),
+    ("afx", "AI VFX for Filmmakers | Visual Effects with AI | CC AFX",
+     "Create visual effects with AI: object physics, atmosphere, set extension and clean-up, planned in previs and matched to your footage.", AFX),
+    ("saas", "App &amp; Web Development in Hyderabad &amp; Bengaluru | CC Labs",
+     "App and website development company in Hyderabad and Bengaluru with end-to-end maintenance: design, build, launch, hosting, updates and support.", SAAS),
+    ("projects", "Our Work: The Vivaha Stories &amp; Artist Now | CC Creative Labs",
+     "Live products built and maintained by CC Creative Labs: The Vivaha Stories wedding photography site and the Artist Now creative marketplace.", PROJECTS),
+    ("consultancy", "Resume Writing &amp; Job Applications in Hyderabad, Bengaluru",
+     "Resume writing service in Hyderabad and Bengaluru: ATS-friendly resumes, up to 100 matching job applications a day, and interview preparation.", CONSULT),
+    ("contact", "Contact CC Creative Labs | Film OS Demo, Apps, Job Help",
+     "Book a Film OS demo, start an app or website project, or get job search help. Email support@cclabs.space.", CONTACT),
+    ("privacy", "Privacy Policy | CC Creative Labs", "How CC Creative Labs collects, uses and protects personal information, and your rights.", PRIVACY),
+    ("cookies", "Cookie Policy | CC Creative Labs", "The cookies and browser storage used on the CC Creative Labs website, and how to change your choice.", COOKIES),
+    ("ai-filmmaking", "AI Filmmaking Guide: Pre-Production, AI Video &amp; VFX",
+     "How filmmakers use AI for pre-production, realistic AI video and VFX, with a step-by-step workflow, free templates and examples from a real scene.", GUIDE),
+    ("templates", "Free Film Templates: Call Sheet, Shot List &amp; More",
+     "Free filmmaking templates: call sheet, shot list, storyboard, script breakdown and film budget, plus an ATS-friendly resume. Excel, PDF and Word.", TEMPLATES_HUB),
+] + [("templates/" + t["slug"], t["title"], t["desc"], tpl_page(t)) for t in TEMPLATES]
+SITEMAP_PRIORITY = {"home": "1.0", "film-os": "0.9", "previs": "0.9", "aivs": "0.9", "afx": "0.8", "saas": "0.8",
+                    "consultancy": "0.8", "projects": "0.6", "contact": "0.6", "privacy": "0.2", "cookies": "0.2",
+                    "ai-filmmaking": "0.8", "templates": "0.8", **{"templates/" + t["slug"]: "0.7" for t in TEMPLATES}}
 
 NOT_FOUND = f"""
 <section class="phero" style="min-height:70vh;display:grid;align-content:center">
@@ -1068,7 +1454,28 @@ if __name__ == "__main__":
         if leftover:
             raise SystemExit(f"{key}: relative paths left: {leftover[:5]}")
         out = ROOT / "index.html" if key == "home" else ROOT / key / "index.html"
-        out.parent.mkdir(exist_ok=True)
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html, encoding="utf-8")
     (ROOT / "404.html").write_text(page_html("404", "Page not found · CC Creative Labs", "Page not found.", NOT_FOUND), encoding="utf-8")
-    print("built", len(PAGES), "pages + 404")
+
+    urls = "".join(
+        f"<url><loc>{SITE}{u(k)}</loc><lastmod>{BUILD_DATE}</lastmod><priority>{SITEMAP_PRIORITY.get(k, '0.5')}</priority>"
+        + (f"<image:image><image:loc>{SITE}/assets/og/{OG[k]}.jpg</image:loc></image:image>" if k in OG else "")
+        + ("<video:video><video:thumbnail_loc>" + SITE + "/assets/aivs/film-poster.jpg</video:thumbnail_loc>"
+           "<video:title>CCLABS001 — AI-generated film made with CC AIVS</video:title>"
+           "<video:description>A supernatural ritual scene generated with the CC AIVS AI virtual studio from a PREVIS shot plan.</video:description>"
+           f"<video:content_loc>{SITE}/assets/aivs/film-web.mp4</video:content_loc><video:duration>169</video:duration></video:video>" if k == "aivs" else "")
+        + "</url>\n" for k, *_ in PAGES)
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'
+        + urls + "</urlset>\n", encoding="utf-8")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+
+    llms = [f"# {ORG}", "", "> AI operating system for filmmakers (PREVIS AI pre-production, AIVS AI virtual studio, AFX AI visual effects), "
+            "app and web development with end-to-end maintenance, and CC Consultancy career services.", "", "## Pages", ""]
+    llms += [f"- [{_txt(t).split(' | ')[0]}]({SITE}{u(k)}): {_txt(d)}" for k, t, d, _ in PAGES if k not in ("privacy", "cookies")]
+    llms += ["", "## PREVIS services", ""] + [f"- {_txt(t)}: {d}" for _, t, d in SERVICES]
+    llms += ["", "## Contact", "", "- Email: support@cclabs.space", f"- Demo requests: {SITE}/contact/", ""]
+    (ROOT / "llms.txt").write_text("\n".join(llms), encoding="utf-8")
+    print("built", len(PAGES), "pages + 404, sitemap.xml, robots.txt, llms.txt")

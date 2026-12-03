@@ -9,8 +9,9 @@
       "_ref/**",
       "assets/_ref/**",
       "**/*.py",
-      "**/*.pdf",
-      "README.md"
+      "assets/previs/previs-sample-scene39.pdf",
+      "**/*.md",
+      "marketing/**"
     ],
     "cleanUrls": true,
     "trailingSlash": true,

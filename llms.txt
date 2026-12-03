@@ -1,0 +1,44 @@
+# CC Creative Labs
+
+> AI operating system for filmmakers (PREVIS AI pre-production, AIVS AI virtual studio, AFX AI visual effects), app and web development with end-to-end maintenance, and CC Consultancy career services.
+
+## Pages
+
+- [CC Creative Labs](https://cclabs.space/): AI pre-production, AI video and AI VFX software for filmmakers, plus app and web development, maintenance and career consultancy. Book a free demo.
+- [AI Filmmaking Software: Previs, AI Video & VFX](https://cclabs.space/film-os/): CC Film OS turns a screenplay into storyboards, shot lists, schedules, AI-generated footage and VFX in one project. Built for directors and producers.
+- [AI Pre-Production Software](https://cclabs.space/previs/): 13 AI pre-production services: script breakdown, storyboard generation, shot planning, budgets, call sheets, scheduling and continuity. See a sample book.
+- [AI Virtual Studio: Realistic AI Video for Films](https://cclabs.space/aivs/): Generate realistic film footage with AI from your shot plan, with the same cast, costumes and locations in every shot. Watch a 3-minute AI film.
+- [AI VFX for Filmmakers](https://cclabs.space/afx/): Create visual effects with AI: object physics, atmosphere, set extension and clean-up, planned in previs and matched to your footage.
+- [App & Web Development in Hyderabad & Bengaluru](https://cclabs.space/saas/): App and website development company in Hyderabad and Bengaluru with end-to-end maintenance: design, build, launch, hosting, updates and support.
+- [Our Work: The Vivaha Stories & Artist Now](https://cclabs.space/projects/): Live products built and maintained by CC Creative Labs: The Vivaha Stories wedding photography site and the Artist Now creative marketplace.
+- [Resume Writing & Job Applications in Hyderabad, Bengaluru](https://cclabs.space/consultancy/): Resume writing service in Hyderabad and Bengaluru: ATS-friendly resumes, up to 100 matching job applications a day, and interview preparation.
+- [Contact CC Creative Labs](https://cclabs.space/contact/): Book a Film OS demo, start an app or website project, or get job search help. Email support@cclabs.space.
+- [AI Filmmaking Guide: Pre-Production, AI Video & VFX](https://cclabs.space/ai-filmmaking/): How filmmakers use AI for pre-production, realistic AI video and VFX, with a step-by-step workflow, free templates and examples from a real scene.
+- [Free Film Templates: Call Sheet, Shot List & More](https://cclabs.space/templates/): Free filmmaking templates: call sheet, shot list, storyboard, script breakdown and film budget, plus an ATS-friendly resume. Excel, PDF and Word.
+- [Free Call Sheet Template (Excel) for Film Shoots](https://cclabs.space/templates/call-sheet-template/): Download a free film call sheet template in Excel: schedule, cast and crew call times, locations, hospital and special requirements.
+- [Free Shot List Template (Excel) for Filmmakers](https://cclabs.space/templates/shot-list-template/): Free shot list template in Excel with shot size, lens, camera movement, action, cast and VFX columns, plus a filled-in example scene.
+- [Free Storyboard Template PDF (A4, 6 Frames)](https://cclabs.space/templates/storyboard-template/): Printable storyboard template PDF: 4 A4 landscape pages with six 16:9 frames each, plus lines for shot, action, dialogue and camera notes.
+- [Free Script Breakdown Sheet Template (Excel)](https://cclabs.space/templates/script-breakdown-template/): Free script breakdown sheet in Excel: one row per scene with cast, extras, props, costume, make-up, stunts, VFX, vehicles and sound.
+- [Free Film Budget Template (Excel) for Indie Films](https://cclabs.space/templates/film-budget-template/): Free film budget template in Excel with above-the-line, production, post and contingency lines. Totals calculate automatically.
+- [Free ATS-Friendly Resume Template (Word)](https://cclabs.space/templates/ats-resume-template/): Download a free ATS-friendly resume template in Word. A clean one-column layout that applicant tracking systems read correctly.
+
+## PREVIS services
+
+- Screenplay intelligence: Deep script parsing for scenes, characters, emotions, objectives and hidden production requirements.
+- Knowledge graph: Connect characters, locations, objects, events and continuity rules into one living production map.
+- Shot planning: AI-assisted shot lists with camera angles, movement, coverage strategy and visual style notes.
+- Storyboard generation: Convert planned shots into storyboard frames and visual references for fast creative alignment.
+- Location intelligence: Suggest real locations or virtual sets that match tone, logistics and story requirements.
+- Budget intelligence: Estimate cost pressure by scene, department and production complexity before the shoot.
+- Schedule intelligence: Optimized day breakdowns, resource planning and risk-aware shooting schedules.
+- VFX & visual planning: Plan previs, virtual production, VFX requirements and complex sequences with precision.
+- Casting: Map roles to actors, track notes, availability and shoot-day needs from one place.
+- Production design: Create set references, art department bibles and mood boards connected to each scene.
+- Costume design: Wardrobe breakdowns, continuity states and character-specific costume references.
+- Script breakdown: Department-level sheets for cast, props, costumes, stunts, VFX, vehicles and special equipment.
+- Character continuity: Track exact appearance, emotional state, injuries and wardrobe continuity across scenes.
+
+## Contact
+
+- Email: support@cclabs.space
+- Demo requests: https://cclabs.space/contact/

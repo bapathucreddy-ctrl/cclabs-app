@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+<url><loc>https://cclabs.space/</loc><lastmod>2026-12-03</lastmod><priority>1.0</priority><image:image><image:loc>https://cclabs.space/assets/og/home.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/film-os/</loc><lastmod>2026-12-03</lastmod><priority>0.9</priority><image:image><image:loc>https://cclabs.space/assets/og/film-os.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/previs/</loc><lastmod>2026-12-03</lastmod><priority>0.9</priority><image:image><image:loc>https://cclabs.space/assets/og/previs.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/aivs/</loc><lastmod>2026-12-03</lastmod><priority>0.9</priority><image:image><image:loc>https://cclabs.space/assets/og/aivs.jpg</image:loc></image:image><video:video><video:thumbnail_loc>https://cclabs.space/assets/aivs/film-poster.jpg</video:thumbnail_loc><video:title>CCLABS001 — AI-generated film made with CC AIVS</video:title><video:description>A supernatural ritual scene generated with the CC AIVS AI virtual studio from a PREVIS shot plan.</video:description><video:content_loc>https://cclabs.space/assets/aivs/film-web.mp4</video:content_loc><video:duration>169</video:duration></video:video></url>
+<url><loc>https://cclabs.space/afx/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority><image:image><image:loc>https://cclabs.space/assets/og/afx.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/saas/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority><image:image><image:loc>https://cclabs.space/assets/og/saas.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/projects/</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority><image:image><image:loc>https://cclabs.space/assets/og/projects.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/consultancy/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority><image:image><image:loc>https://cclabs.space/assets/og/consultancy.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/contact/</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority><image:image><image:loc>https://cclabs.space/assets/og/home.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/privacy/</loc><lastmod>2026-12-03</lastmod><priority>0.2</priority><image:image><image:loc>https://cclabs.space/assets/og/home.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/cookies/</loc><lastmod>2026-12-03</lastmod><priority>0.2</priority><image:image><image:loc>https://cclabs.space/assets/og/home.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/ai-filmmaking/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority><image:image><image:loc>https://cclabs.space/assets/og/ai-filmmaking.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/templates/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority><image:image><image:loc>https://cclabs.space/assets/og/templates.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/templates/call-sheet-template/</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority><image:image><image:loc>https://cclabs.space/assets/og/templates.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/templates/shot-list-template/</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority><image:image><image:loc>https://cclabs.space/assets/og/templates.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/templates/storyboard-template/</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority><image:image><image:loc>https://cclabs.space/assets/og/templates.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/templates/script-breakdown-template/</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority><image:image><image:loc>https://cclabs.space/assets/og/templates.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/templates/film-budget-template/</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority><image:image><image:loc>https://cclabs.space/assets/og/templates.jpg</image:loc></image:image></url>
+<url><loc>https://cclabs.space/templates/ats-resume-template/</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority><image:image><image:loc>https://cclabs.space/assets/og/consultancy.jpg</image:loc></image:image></url>
+</urlset>

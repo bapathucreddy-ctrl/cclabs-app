@@ -25,6 +25,8 @@ FONTS = Path(r"C:\Windows\Fonts")
 SANS, SERIF = str(FONTS / "bahnschrift.ttf"), str(FONTS / "georgiai.ttf")
 AMBER, GOLD, CREAM, BG = (243, 162, 62), (255, 193, 106), (242, 233, 221), (10, 9, 8)
 VIDEO_TOP = 760          # where film footage sits (it is 1080x608 when fitted)
+DISCLAIMER_LINES = ["AI-generated, fictional content. Characters and story are not real people or events.",
+                    "© CC Creative Labs. All rights reserved. Do not reuse without permission."]
 
 
 def font(path, size):
@@ -84,6 +86,11 @@ def text_layer(kicker="", l1="", l2="", y=330, label="", foot="", top_shade=True
         f = font(SANS, 38)
         tw = d.textlength(foot, font=f)
         d.text(((W - tw) / 2, 1440), foot, font=f, fill=CREAM)
+    # Disclaimer on every frame: AI-generated, fictional content; copyright notice.
+    f = font(SANS, 27)
+    for i, line in enumerate(DISCLAIMER_LINES):
+        tw = d.textlength(line, font=f)
+        d.text(((W - tw) / 2, 1624 + i * 36), line, font=f, fill=(190, 178, 162))
     return im
 
 

@@ -159,6 +159,9 @@ Stop any boost that costs more than double your best one.
 
 ## Posting checklist
 
+- [ ] Add this line to the end of every caption: `AI-generated, fictional content. © CC Creative Labs. Do not reuse without permission.`
+- [ ] Each reel already shows this disclaimer on screen at the bottom (added by `make_reels.py`).
+- [ ] Only use music and sounds that are licensed for your account (Instagram's sound library is the safest choice for business accounts).
 - [ ] Upload the MP4 as a **Reel**, not a post. Choose the `-cover.jpg` as the cover.
 - [ ] Add the sound for the silent Reels (#2, #3). Keep its volume low; the text carries the message.
 - [ ] Paste the caption and hashtags, and tag the location **Hyderabad** or **Bengaluru**.

@@ -8,9 +8,6 @@ _ref/
 assets/_ref/
 assets/previs/previs-sample-scene39.pdf
 
-# rendered marketing videos (regenerate with: python make_reels.py)
-marketing/reels/
-
 # tooling
 .firebase/
 node_modules/
